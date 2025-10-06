@@ -3,10 +3,11 @@ import { getFarmById } from '@/data/mockData';
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const farm = getFarmById(params.id);
+    const { id } = await params;
+    const farm = getFarmById(id);
     
     if (!farm) {
       return NextResponse.json(

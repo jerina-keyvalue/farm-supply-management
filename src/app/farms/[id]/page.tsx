@@ -2,14 +2,18 @@ import { getFarmById } from '@/data/mockData';
 import { formatNumber, formatCurrency, formatDate } from '@/utils/formatters';
 import { notFound } from 'next/navigation';
 import Layout from '@/components/Layout';
+import { refreshFarmData } from '../../actions';
+
+// ISR with 60 second revalidation for farm detail pages
+export const revalidate = 60;
 
 interface FarmDetailPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-
 export default async function FarmDetailPage({ params }: FarmDetailPageProps) {
-  const farm = getFarmById(params.id);
+  const { id } = await params;
+  const farm = getFarmById(id);
 
   if (!farm) {
     notFound();
@@ -26,6 +30,7 @@ export default async function FarmDetailPage({ params }: FarmDetailPageProps) {
 
   const averageYieldPerAcre = farm.total_acreage > 0 ? farm.annual_yield / farm.total_acreage : 0;
 
+
   return (
     <Layout
       title={farm.farm_name}
@@ -33,6 +38,20 @@ export default async function FarmDetailPage({ params }: FarmDetailPageProps) {
       backHref="/"
     >
       <div className="max-w-7xl mx-auto overflow-y-auto max-h-[calc(100vh-100px)]">
+        {/* Refresh Button */}
+        <div className="flex justify-end mb-6">
+          <form action={refreshFarmData.bind(null, id)}>
+            <button
+              type="submit"
+              className="gradient-bg hover:opacity-90 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refresh Farm Data
+            </button>
+          </form>
+        </div>
 
         {/* Farm Profile */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200/50 mb-12 overflow-hidden">
